@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { read, list } from '../lib/content';
+const { facts: d } = read('resume/resume.md');
+---
+<Base title="Résumé">
+  <section class="intro resume-head">
+    <h1>Résumé</h1>
+    {d.pdf && <a class="button" href="/robert-miller-resume.pdf" download>Download résumé (PDF)</a>}
+  </section>
+  {d.experience && (
+    <section>
+      <h2>Selected experience</h2>
+      <div class="rows">{d.experience.map((e: any) => (
+        <div>
+          <div>{e.status && <p class="label">{e.status}</p>}{e.dates && <p class="date">{e.dates}</p>}</div>
+          <div><h3>{e.role}</h3><p>{[e.organization, e.field].filter(Boolean).join(' · ')}</p>{e.contribution && <p class="strong">{e.contribution}</p>}</div>
+        </div>
+      ))}</div>
+    </section>
+  )}
+  {d.leadership && (
+    <section>
+      <h2>Leadership &amp; involvement</h2>
+      <div class="rows">{d.leadership.map((e: any) => (
+        <div><p class="date">{e.dates}</p><div><h3>{e.role ?? e.organization}</h3>{e.role && <p>{e.organization}</p>}{e.contribution && <p class="strong">{e.contribution}</p>}</div></div>
+      ))}</div>
+    </section>
+  )}
+  {d.skills && (
+    <section>
+      <h2>Skills</h2>
+      <div class="rows">{d.skills.map((s: any) => <div><p class="label">{s.group}</p><ul class="tags">{list(s.items?.replace(/\(([^)]*)\)/g, (m: string) => m.replace(/,/g, ';'))).map((i) => <li>{i.replace(/;/g, ',')}</li>)}</ul></div>)}</div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import { read, picture } from '../lib/content';
+const { facts: d, sections: s } = read('about/about.md');
+const photo = picture('about', d.photo);
+const why = s['What drew me to this work'];
+const outside = s['Outside the lab'];
+---
+<Base title="About">
+  <section class:list={['hero project', { split: photo }]}>
+    <div>
+      <p class="label">About</p>
+      <h1>{d.heading ?? 'About'}</h1>
+      <div class="lead" set:html={s['Introduction']} />
+      {why && <div class="muted" set:html={why} />}
+    </div>
+    {photo && <Pic pic={photo} width={510} sizes="(max-width: 900px) 100vw, 560px" eager class="photo" />}
+  </section>
+  {(d.interests || outside) && (
+    <section class="side">
+      <h2>Outside the lab</h2>
+      <div class="prose">{d.interests && <p class="big">{d.interests.join(' · ')}</p>}{outside && <div set:html={outside} />}</div>
+    </section>
+  )}
+  {d.education && (
+    <section class="side">
+      <h2>Education</h2>
+      <div class="prose">
+        {d.education.map((e: any) => (
+          <div class="entry"><h3>{e.degree}</h3>{e.school && <p>{e.school}</p>}{(e.dates || e.status) && <p class="label">{[e.dates, e.status].filter(Boolean).join(' · ')}</p>}</div>
+        ))}
+        {d.coursework && <><p class="label">Selected coursework</p><p>{d.coursework.join(' · ')}</p></>}
+      </div>
+    </section>
+  )}
+</Base>

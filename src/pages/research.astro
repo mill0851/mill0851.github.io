@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import { read, picture, link } from '../lib/content';
+const { facts: d, sections } = read('research/research.md');
+const diagram = picture('research', d.setup?.diagram);
+const g = d.group;
+---
+<Base title="Research" description={d.question}>
+  <section class="intro">
+    <p class="label">Research</p>
+    <h1>{d.question}</h1>
+    <div class="lead" set:html={sections['Overview']} />
+    {g?.lab && <p class="muted">I work in the {g.link ? <a href={link(g.link)}>{g.lab}</a> : g.lab}{g.advisor && <> with {g.advisor}</>}.</p>}
+  </section>
+  {(diagram || d.setup?.parts) && (
+    <section>
+      <h2>Experimental setup</h2>
+      {diagram && <figure class="diagram"><Pic pic={diagram} width={1000} sizes="(max-width: 1000px) 100vw, 1000px" zoom />{diagram.caption && <figcaption>{diagram.caption}</figcaption>}</figure>}
+      {d.setup?.parts && <div class="thirds">{d.setup.parts.map((p: any) => <div><h3>{p.name}</h3><p>{p.text}</p></div>)}</div>}
+    </section>
+  )}
+  {d.directions && (
+    <section>
+      <h2>Questions we’re pursuing</h2>
+      <div class="rows">{d.directions.map((q: any) => <div><h3 class="serif">{q.title}</h3><p>{q.question}</p></div>)}</div>
+    </section>
+  )}
+  {d.publications && (
+    <section>
+      <h2>Publications and talks</h2>
+      <div class="rows">{d.publications.map((p: any) => (
+        <div><p class="label">{[p.venue, p.year].filter(Boolean).join(' · ')}</p><div><h3>{p.link ? <a href={link(p.link)}>{p.title}</a> : p.title}</h3>{p.authors && <p>{p.authors}</p>}</div></div>
+      ))}</div>
+    </section>
+  )}
+</Base>

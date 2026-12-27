@@ -1,0 +1,20 @@
+{
+  "name": "mill0851-github-io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "astro": "^7.5.3",
+    "bootstrap-icons": "^1.13.2",
+    "marked": "^18.4.4",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  }
+}

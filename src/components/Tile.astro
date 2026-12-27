@@ -1,0 +1,17 @@
+---
+import Pic from './Pic.astro';
+const { project: p, wide } = Astro.props;
+const Tag = p.page ? 'a' : 'div';
+---
+<Tag class:list={['card tile', { wide }]} {...(p.page ? { href: `/projects/${p.slug}/` } : {})}>
+  <div class="tile-image">
+    {p.image && <Pic pic={{ ...p.image, alt: '' }} width={wide ? 760 : 636} sizes={wide ? '(max-width: 760px) 100vw, 760px' : '(max-width: 760px) 100vw, 636px'} eager />}
+    {p.inProgress && <span class="badge">In progress</span>}
+  </div>
+  <div class="tile-text">
+    {p.fields && <p class="label">{p.fields.join(' / ')}</p>}
+    <h2>{p.title}</h2>
+    {p.summary && <p>{p.summary}</p>}
+    {p.page && <span class="more">View project <span aria-hidden="true">→</span></span>}
+  </div>
+</Tag>

@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tile from '../../components/Tile.astro';
+import { projects } from '../../lib/content';
+const shown = projects.filter((p) => p.tile);
+---
+<Base title="Projects" description="Hardware, simulation and engineering projects by Robert Miller.">
+  <section class="intro"><h1>Projects</h1></section>
+  <section class:list={['cards', { single: shown.length === 1 }]}>{shown.map((p) => <Tile project={p} wide={shown.length === 1} />)}</section>
+</Base>

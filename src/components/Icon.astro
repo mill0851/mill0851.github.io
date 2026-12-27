@@ -1,0 +1,12 @@
+---
+// Social logos from Bootstrap Icons (MIT license)
+import linkedin from 'bootstrap-icons/icons/linkedin.svg?raw';
+import github from 'bootstrap-icons/icons/github.svg?raw';
+import instagram from 'bootstrap-icons/icons/instagram.svg?raw';
+import youtube from 'bootstrap-icons/icons/youtube.svg?raw';
+import tiktok from 'bootstrap-icons/icons/tiktok.svg?raw';
+import x from 'bootstrap-icons/icons/twitter-x.svg?raw';
+const icons: Record<string, string> = { linkedin, github, instagram, youtube, tiktok, x };
+const svg = icons[Astro.props.name].replace('width="16" height="16"', 'width="20" height="20" aria-hidden="true"');
+---
+<Fragment set:html={svg} />

@@ -1,0 +1,5 @@
+---
+const { items } = Astro.props as { items: [string, string | undefined][] };
+const shown = items.filter(([, v]) => v);
+---
+{shown.length > 0 && <dl class="facts">{shown.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}

@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import { read, posts, link } from '../../lib/content';
+const { facts: d, sections } = read('social/social.md');
+const soon = d.coming_soon !== false || posts.length === 0;
+---
+<Base title="Social">
+  <section class:list={[soon ? 'soon' : 'intro']}>
+    <p class="label">Social</p>
+    <h1>{soon ? d.coming_soon_heading ?? 'Coming soon' : d.heading ?? 'Social'}</h1>
+    <div class="lead" set:html={sections['Introduction']} />
+  </section>
+  {!soon && (
+    <section class="cards">{posts.map((p) => (
+      <a class="card tile" href={p.body ? `/social/${p.slug}/` : link(p.link)}>
+        {p.picture && <div class="tile-image"><Pic pic={p.picture} width={636} sizes="(max-width: 760px) 100vw, 636px" /></div>}
+        <div class="tile-text">{p.date && <p class="label">{p.date}</p>}<h2>{p.title}</h2>{p.summary && <p>{p.summary}</p>}</div>
+      </a>
+    ))}</section>
+  )}
+</Base>

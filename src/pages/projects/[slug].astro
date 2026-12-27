@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Facts from '../../components/Facts.astro';
+import { projects, link } from '../../lib/content';
+export const getStaticPaths = () => projects.filter((p) => p.page).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+const { project: p } = Astro.props;
+const l = p.links ?? {};
+const story = [['The goal', p.sections['The goal']], ['My approach', p.sections['My approach']], [p.inProgress ? 'Where it stands' : 'The result', p.sections['The result']]].filter(([, b]) => b);
+const links = [
+  ['GitHub repository', 'Project files and documentation', l.github],
+  ['3D model files', 'Files for printing or editing', l.models],
+  ['Paper', 'Read the publication', l.paper],
+  ['Video', 'Watch the project', p.video],
+  ['Related link', 'More about this project', l.other],
+].filter(([, , url]) => url);
+// Wide images, such as diagrams, take the full row
+const wide = (f: any) => typeof f.src === 'string' || f.src.width / f.src.height > 1.7;
+const list = projects.filter((q) => q.page && q.tile);
+const next = list.length > 1 ? list[(list.findIndex((q) => q.slug === p.slug) + 1) % list.length] : undefined;
+---
+<Base title={p.title} description={p.summary} image={p.image}>
+  <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+  <section class:list={['hero project', { split: p.image }]}>
+    <div>
+      {p.fields && <p class="label">{p.fields.join(' / ')}</p>}
+      <h1>{p.title}</h1>
+      {p.summary && <div class="lead"><p>{p.summary}</p></div>}
+      {p.headline_result && <p class="headline">{p.headline_result}</p>}
+      <div class="buttons">
+        {l.github && <a class="button" href={link(l.github)}>View on GitHub <span aria-hidden="true">↗</span></a>}
+        {l.models && <a class="button quiet" href={link(l.models)}>3D model files <span aria-hidden="true">↗</span></a>}
+      </div>
+    </div>
+    {p.image && <figure><Pic pic={p.image} width={636} sizes="(max-width: 900px) 100vw, 636px" zoom eager />{p.image.caption && <figcaption>{p.image.caption}</figcaption>}</figure>}
+  </section>
+  <Facts items={[['Status', p.status], ['Role', p.role], ['Dates', p.dates], ['Team', p.team], ['Tools', p.tools], ['Last updated', p.inProgress ? p.last_updated : undefined]]} />
+  {story.length > 0 && (
+    <section class="side">
+      <h2>Overview</h2>
+      <div class="prose">{story.map(([h, b]) => <><h3>{h}</h3><div set:html={b} /></>)}</div>
+    </section>
+  )}
+  {p.pictures.length > 0 && (
+    <section>
+      <h2>Models and figures</h2>
+      <div class="figures">{p.pictures.map((f: any) => (
+        <figure class:list={[{ wide: wide(f) }]}><Pic pic={f} width={wide(f) ? 1296 : 636} sizes={wide(f) ? '100vw' : '(max-width: 760px) 100vw, 636px'} zoom />{f.caption && <figcaption>{f.caption}</figcaption>}</figure>
+      ))}</div>
+    </section>
+  )}
+  {(links.length > 0 || p.credits) && (
+    <section class="side">
+      <h2>Project links</h2>
+      <div class="links">
+        {links.map(([name, note, url]) => <a class="card" href={link(url)}><span><strong>{name}</strong><small>{note}</small></span><span class="more">Open <span aria-hidden="true">↗</span></span></a>)}
+        {p.credits && <p class="muted">Credits: {p.credits}</p>}
+      </div>
+    </section>
+  )}
+  {next && <a class="next" href={`/projects/${next.slug}/`}><span class="label">Next project</span><span class="serif">{next.title} <span aria-hidden="true">→</span></span></a>}
+</Base>

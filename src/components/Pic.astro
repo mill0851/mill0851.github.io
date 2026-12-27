@@ -1,0 +1,18 @@
+---
+// An image, resized for the web. With zoom, it opens full size when clicked.
+import { Image, getImage } from 'astro:assets';
+import type { Picture } from '../lib/content';
+interface Props { pic: Picture; width?: number; sizes?: string; zoom?: boolean; eager?: boolean; class?: string }
+const { pic, width = 1296, sizes = '100vw', zoom, eager, class: cls } = Astro.props;
+const vector = typeof pic.src === 'string';
+const max = vector ? width : Math.min(width * 2, (pic.src as any).width);
+const widths = [400, 700, 1000, 1400, 2000].filter((w) => w < max).concat(max);
+const full = vector ? (pic.src as string) : (await getImage({ src: pic.src as any, width: Math.min(2400, (pic.src as any).width), format: 'webp' })).src;
+const loading = eager ? 'eager' : 'lazy';
+const Tag = zoom ? 'a' : 'div';
+---
+<Tag class:list={['pic', cls]} {...(zoom ? { href: full, 'data-zoom': '', 'aria-label': `Enlarge image: ${pic.alt || pic.caption || ''}` } : {})}>
+  {vector
+    ? <img src={pic.src as string} alt={pic.alt} loading={loading} />
+    : <Image src={pic.src as any} alt={pic.alt} widths={widths} sizes={sizes} loading={loading} />}
+</Tag>

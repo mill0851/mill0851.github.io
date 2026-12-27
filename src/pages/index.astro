@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import { read, picture, site, projects } from '../lib/content';
+const { facts: d, sections } = read('home/home.md');
+const photo = picture('home', d.photo);
+const logo = picture('home', { file: d.current_role?.logo });
+const role = d.current_role;
+const featured = projects.find((p) => p.slug === d.project_card?.project);
+if (d.project_card?.project && !featured) throw new Error(`content/home/home.md: there is no project folder called "${d.project_card.project}".`);
+---
+<Base>
+  <section class:list={['hero', { split: photo }]}>
+    <div>
+      {d.labels && <p class="label dots">{d.labels.map((l: string) => <span>{l}</span>)}</p>}
+      <h1 class="name">{site.name}</h1>
+      <div class="lead" set:html={sections['Introduction']} />
+      {role?.heading && (
+        <div class="role">
+          {logo && <Pic pic={logo} width={56} sizes="56px" />}
+          <div><strong>{role.heading}</strong><p>{[role.detail, role.field].filter(Boolean).join(' · ')}</p></div>
+        </div>
+      )}
+    </div>
+    {photo && <Pic pic={photo} width={636} sizes="(max-width: 900px) 100vw, 600px" eager class="photo" />}
+  </section>
+  <section class="cards">
+    {d.research_card?.title && (
+      <a class="card" href="/research/">
+        <p class="label">Research</p><h2>{d.research_card.title}</h2><p>{d.research_card.text}</p>
+        <span class="more">Explore research <span aria-hidden="true">→</span></span>
+      </a>
+    )}
+    {featured && (
+      <a class="card" href="/projects/">
+        <p class="label">Engineering projects</p><h2>{featured.title}</h2><p>{d.project_card.text ?? featured.summary}</p>
+        <span class="more">Explore projects <span aria-hidden="true">→</span></span>
+      </a>
+    )}
+  </section>
+</Base>

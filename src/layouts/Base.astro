@@ -1,0 +1,86 @@
+---
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/site.css';
+import { getImage } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import { site, link, picture, projects } from '../lib/content';
+interface Props { title?: string; description?: string; image?: any }
+const { title, description = site.search_description, image } = Astro.props;
+const nav = [['Research', '/research/'], ['Projects', '/projects/'], ['Social', '/social/'], ['About', '/about/'], ['Résumé', '/resume/']];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const labels: Record<string, string> = { linkedin: 'LinkedIn', github: 'GitHub', instagram: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok', x: 'X' };
+const social = Object.entries(labels).filter(([k]) => site.social?.[k]).map(([k, name]) => ({ k, name, url: link(site.social[k]) }));
+// Written as character codes, which hides the address from the simplest spam bots
+const mail = site.email && [...`mailto:${site.email}`].map((c) => `&#${c.charCodeAt(0)};`).join('');
+const cover = image ?? picture('site', { file: site.preview_image }) ?? projects.find((p) => p.tile && p.image)?.image;
+const og = cover && typeof cover.src !== 'string' ? await getImage({ src: cover.src, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : undefined;
+const full = title ? `${title} | ${site.name}` : site.name;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#19181c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    {og && <meta property="og:image" content={new URL(og.src, Astro.site)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap top">
+      <a class="brand" href="/">{site.name}</a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" aria-label="Main">
+        {nav.map(([label, href]) => (
+          <a href={href} class:list={[{ button: label === 'Résumé' }]} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap">
+      {mail && <div><h2>Contact</h2><Fragment set:html={`<a href="${mail}">Email me</a>`} /></div>}
+      {social.length > 0 && (
+        <div>
+          <h2>Find me online</h2>
+          <ul class="social">{social.map((s) => <li><a href={s.url} aria-label={s.name} title={s.name} rel="me"><Icon name={s.k} /></a></li>)}</ul>
+        </div>
+      )}
+    </footer>
+    <dialog id="viewer" aria-label="Enlarged image"><button type="button">Close</button><img alt="" /></dialog>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('.menu-button')!;
+      const setMenu = (open: boolean) => {
+        document.documentElement.classList.toggle('menu-open', open);
+        button.setAttribute('aria-expanded', String(open));
+        button.textContent = open ? 'Close' : 'Menu';
+      };
+      button.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { setMenu(false); button.focus(); }
+      });
+      matchMedia('(min-width: 761px)').addEventListener('change', () => setMenu(false));
+
+      const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+      const large = viewer.querySelector('img')!;
+      document.querySelectorAll<HTMLAnchorElement>('[data-zoom]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+          e.preventDefault();
+          large.src = a.href;
+          large.alt = a.querySelector('img')!.alt;
+          viewer.showModal();
+        }));
+      viewer.addEventListener('click', (e) => { if (e.target !== large) viewer.close(); });
+    </script>
+  </body>
+</html>

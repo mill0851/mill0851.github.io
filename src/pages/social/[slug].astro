@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import { posts, link } from '../../lib/content';
+export const getStaticPaths = () => posts.filter((p) => p.body).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+const { post: p } = Astro.props;
+---
+<Base title={p.title} description={p.summary} image={p.picture}>
+  <a class="back" href="/social/"><span aria-hidden="true">←</span> All posts</a>
+  <article class="post prose">
+    {p.date && <p class="label">{p.date}</p>}
+    <h1>{p.title}</h1>
+    {p.picture && <Pic pic={p.picture} width={760} zoom eager />}
+    <div set:html={p.body} />
+    {p.link && <a class="button" href={link(p.link)}>See the original post <span aria-hidden="true">↗</span></a>}
+  </article>
+</Base>
